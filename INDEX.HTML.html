@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Performance Report</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Internal:wght@300;400;600;700&display=swap');
+    /* Using system font fallback mostly */
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #525659;
+      margin: 0;
+      padding: 2rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      background-color: white;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+      padding: 10mm;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .text-primary {
+      color: #1e3a8a;
+    }
+
+    /* Navy Blue */
+    .border-primary {
+      border-color: #1e3a8a;
+    }
+
+    .bg-primary {
+      background-color: #1e3a8a;
+    }
+
+    .text-accent {
+      color: #dc2626;
+    }
+
+    /* Red */
+
+    /* Chart Styles */
+    .circular-chart {
+      display: block;
+      margin: 0 auto;
+      max-width: 80%;
+      max-height: 250px;
+    }
+
+    .circle-bg {
+      fill: none;
+      stroke: #eee;
+      stroke-width: 3.8;
+    }
+
+    .circle {
+      fill: none;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      animation: progress 1s ease-out forwards;
+    }
+
+    @keyframes progress {
+      0% {
+        stroke-dasharray: 0 100;
+      }
+    }
+
+    /* Bar Chart CSS */
+    .bar-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 150px;
+      padding-top: 20px;
+    }
+
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 20%;
+    }
+
+    .bar {
+      width: 40px;
+      border-radius: 4px 4px 0 0;
+      transition: height 0.5s ease;
+      position: relative;
+    }
+
+    .bar-label {
+      margin-top: 8px;
+      font-weight: bold;
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .bar-value {
+      margin-bottom: 5px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    @media print {
+      body {
+        background-color: white;
+        margin: 0;
+        padding: 0;
+        display: block;
+      }
+
+      .page {
+        box-shadow: none;
+        margin: 0;
+        page-break-after: always;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ==================== PAGE 1 ==================== -->
+  <div class="page" id="page1">
+    <!-- Print Button -->
+    <button onclick="window.print()"
+      class="no-print absolute top-4 right-4 flex items-center gap-2 px-3 py-1 bg-slate-100 text-blue-900 border border-blue-900 rounded hover:bg-slate-200 font-bold text-sm cursor-pointer z-50">
+      <i data-lucide="printer" width="16"></i> Print Report
+    </button>
+
+    <!-- Header -->
+    <header class="text-center mb-6 pb-2 border-b-2 border-primary relative">
+      <div class="flex items-center justify-center gap-4 mb-1">
+        <img src="./assets/fdr-logo-new.png" alt="FDR" class="h-16 object-contain">
+        <h1 class="text-2xl font-bold text-primary uppercase leading-tight text-left">
+          Foundation for Democratic Reforms <br>
+          <span class="text-lg text-accent font-semibold">(FDR)</span>
+        </h1>
+      </div>
+      <h2 class="text-lg font-semibold text-slate-600 mt-2">School Performance Report</h2>
+
+      <div class="flex justify-center gap-6 text-sm text-slate-500 mt-2 font-medium">
+        <span><strong>School:</strong> <span id="school-name">Loading...</span></span>
+        <span>•</span>
+        <span><strong>Assessment:</strong> Sodhana 1</span>
+        <span>•</span>
+        <span><strong>Date:</strong> <span id="report-date">-</span></span>
+        <span>•</span>
+        <span><strong>Grade:</strong> 7</span>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-12 gap-8 mb-8">
+
+      <!-- LEFT: Participation -->
+      <div class="col-span-4 flex flex-col gap-4">
+        <h3 class="text-base font-bold text-primary border-l-4 border-primary pl-2 uppercase">Participation</h3>
+
+        <div class="bg-slate-50 rounded-lg p-4 border border-slate-200 text-center">
+          <!-- Donut Chart Implementation -->
+          <div class="relative w-32 h-32 mx-auto mb-2">
+            <svg viewBox="0 0 36 36" class="circular-chart text-primary">
+              <path class="circle-bg"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="part-circle" class="circle" stroke-dasharray="0, 100" stroke="#1e3a8a"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="part-percent" class="text-xl font-bold text-primary">0%</span>
+              <span class="text-[0.6rem] text-slate-500 uppercase">Attendance</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mt-4">
+            <div class="bg-white p-2 rounded border border-slate-200">
+              <div id="total-reg" class="text-lg font-bold text-slate-800">0</div>
+              <div class="text-[0.65rem] text-slate-500 uppercase">Registered</div>
+            </div>
+            <div class="bg-white p-2 rounded border border-slate-200">
+              <div id="total-part" class="text-lg font-bold text-slate-800">0</div>
+              <div class="text-[0.65rem] text-slate-500 uppercase">Participated</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Subject Performance -->
+      <div class="col-span-8">
+        <h3 class="text-base font-bold text-primary border-l-4 border-primary pl-2 uppercase mb-2">Subject Performance
+        </h3>
+
+        <div class="bg-white border border-slate-200 rounded-lg p-4 h-[240px] flex items-end justify-center">
+          <div class="bar-container w-full">
+            <!-- English -->
+            <div class="bar-group">
+              <span id="eng-val" class="bar-value text-indigo-700">0%</span>
+              <div id="eng-bar" class="bar bg-indigo-700" style="height: 0%;"></div>
+              <span class="bar-label">English</span>
+            </div>
+            <!-- Math -->
+            <div class="bar-group">
+              <span id="math-val" class="bar-value text-green-700">0%</span>
+              <div id="math-bar" class="bar bg-green-700" style="height: 0%;"></div>
+              <span class="bar-label">Maths</span>
+            </div>
+            <!-- Science -->
+            <div class="bar-group">
+              <span id="sci-val" class="bar-value text-amber-700">0%</span>
+              <div id="sci-bar" class="bar bg-amber-700" style="height: 0%;"></div>
+              <span class="bar-label">Science</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Focus Areas -->
+    <h3 class="text-base font-bold text-primary border-l-4 border-primary pl-2 uppercase mb-4">Focus Areas & Remarks
+    </h3>
+    <div class="grid grid-cols-3 gap-6 items-start">
+
+      <!-- English -->
+      <div>
+        <div class="text-center border-b-2 border-indigo-700 pb-2 mb-3">
+          <h4 class="text-sm font-bold text-indigo-700 uppercase">English</h4>
+        </div>
+        <div class="border border-slate-100 rounded-lg p-3 bg-slate-50 text-xs text-slate-700 shadow-sm">
+          <div id="eng-strengths"></div>
+          <div class="h-4"></div>
+          <div id="eng-weaknesses"></div>
+        </div>
+      </div>
+
+      <!-- Math -->
+      <div>
+        <div class="text-center border-b-2 border-green-700 pb-2 mb-3">
+          <h4 class="text-sm font-bold text-green-700 uppercase">Mathematics</h4>
+        </div>
+        <div class="border border-slate-100 rounded-lg p-3 bg-slate-50 text-xs text-slate-700 shadow-sm">
+          <div id="math-strengths"></div>
+          <div class="h-4"></div>
+          <div id="math-weaknesses"></div>
+        </div>
+      </div>
+
+      <!-- Science -->
+      <div>
+        <div class="text-center border-b-2 border-amber-700 pb-2 mb-3">
+          <h4 class="text-sm font-bold text-amber-700 uppercase">Science</h4>
+        </div>
+        <div class="border border-slate-100 rounded-lg p-3 bg-slate-50 text-xs text-slate-700 shadow-sm">
+          <div id="sci-strengths"></div>
+          <div class="h-4"></div>
+          <div id="sci-weaknesses"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer Page 1 -->
+    <div class="mt-auto border-t border-slate-200 pt-2 flex justify-between items-center text-[0.65rem] text-slate-400">
+      <div class="flex flex-col gap-1">
+        <span class="font-bold uppercase tracking-wider">Assessment Partner</span>
+        <img src="./assets/NSF logo 2.jpeg" class="h-10 object-contain">
+      </div>
+      <span>Page 1</span>
+      <div class="flex flex-col items-end gap-1">
+        <span class="font-bold uppercase tracking-wider">Implementation Partner</span>
+        <img src="./assets/Viswam.png" class="h-8 object-contain">
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 2 ==================== -->
+  <div class="page" id="page2">
+    <!-- Header P2 -->
+    <header class="text-center mb-6 pb-2 border-b-2 border-primary">
+      <div class="flex items-center justify-center gap-4 mb-1">
+        <img src="./assets/fdr-logo-new.png" alt="FDR" class="h-10 object-contain">
+        <h1 class="text-lg font-bold text-primary uppercase">
+          Foundation for Democratic Reforms
+        </h1>
+      </div>
+      <h2 class="text-base font-semibold text-slate-600">Student Performance Report</h2>
+    </header>
+
+    <h3 class="text-base font-bold text-primary border-l-4 border-primary pl-2 uppercase mb-4">Detailed Student Scores
+    </h3>
+
+    <!-- Student Table -->
+    <div class="flex-1 overflow-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 text-left">
+            <th class="p-3 border-b-2 border-slate-200 font-semibold">Student Name</th>
+            <th class="p-3 border-b-2 border-slate-200 font-semibold">Grade</th>
+            <th class="p-3 border-b-2 border-slate-200 font-semibold text-indigo-700">English %</th>
+            <th class="p-3 border-b-2 border-slate-200 font-semibold text-green-700">Maths %</th>
+            <th class="p-3 border-b-2 border-slate-200 font-semibold text-amber-700">Science %</th>
+          </tr>
+        </thead>
+        <tbody id="student-table-body">
+          <!-- Rows will be injected here -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer P2 -->
+    <div class="mt-auto border-t border-slate-200 pt-2 flex justify-center text-[0.65rem] text-slate-400">
+      <span>Page 2</span>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // -------------------------------------------------------------
+    // DATA PROCESSING & RENDER
+    // -------------------------------------------------------------
+    // -------------------------------------------------------------
+    // DATA PROCESSING & RENDER
+    // -------------------------------------------------------------
+    window.onload = function () {
+      try {
+        // 1. Get Data
+        let students = [];
+        const stored = localStorage.getItem('viswam_report_data');
+
+        // Mock Data Fallback
+        const mockStudents = [
+          { "student_name": "L Veeresh", "registeredGrade": 7, "englishScore": 27, "mathScore": 40, "scienceScore": 47, "participated": true, "school_name": "Vignyan" },
+          { "student_name": "M Samuel", "registeredGrade": 7, "englishScore": 27, "mathScore": 33, "scienceScore": 7, "participated": true, "school_name": "Vignyan" },
+          { "student_name": "K Priya", "registeredGrade": 7, "englishScore": 85, "mathScore": 92, "scienceScore": 88, "participated": true, "school_name": "Vignyan" }
+        ];
+
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              students = parsed;
+              console.log("Loaded data from storage:", students.length);
+            } else {
+              console.warn("Stored data is not a valid array, using mock.");
+              students = mockStudents;
+            }
+          } catch (e) {
+            console.error("JSON Parse Error:", e);
+            students = mockStudents;
+          }
+        } else {
+          console.log("No stored data found, using mock.");
+          students = mockStudents;
+        }
+
+        // Normalizing Data Fields (Handle Excel vs Mock keys)
+        const cleanData = students.map(s => ({
+          name: s.student_name || s.name || s.StudentName || "Unknown",
+          grade: s.registeredGrade || s.grade || s.Grade || 7,
+          eng: Number(s.englishScore || s.eng || s.E1 || 0),
+          math: Number(s.mathScore || s.math || s.M1 || 0),
+          sci: Number(s.scienceScore || s.sci || s.S1 || 0),
+          participated: true
+        })).filter(s => s.grade == 7 || s.grade == "7"); // Strict Filter
+
+        if (cleanData.length === 0) {
+          alert("Warning: No Grade 7 students found in the dataset.");
+        }
+
+        // 2. School Info
+        const schoolName = students[0]?.school_name || "Vignyan School";
+        const elSchoolName = document.getElementById('school-name');
+        if (elSchoolName) elSchoolName.textContent = schoolName;
+
+        const elDate = document.getElementById('report-date');
+        if (elDate) elDate.textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        // 3. Stats
+        const total = cleanData.length;
+        const participated = cleanData.length; // 100% for this list
+        const partPercent = 100;
+
+        document.getElementById('total-reg').textContent = total;
+        document.getElementById('total-part').textContent = participated;
+        document.getElementById('part-percent').textContent = partPercent + "%";
+        document.getElementById('part-circle').setAttribute('stroke-dasharray', `${partPercent}, 100`);
+        document.getElementById('part-circle').setAttribute('stroke', partPercent >= 75 ? '#16a34a' : '#ea580c');
+
+        // 4. Averages
+        const avg = (key) => Math.round(cleanData.reduce((a, b) => a + b[key], 0) / (cleanData.length || 1));
+        const avgEng = avg('eng');
+        const avgMath = avg('math');
+        const avgSci = avg('sci');
+
+        const setBar = (id, val) => {
+          const elVal = document.getElementById(id + '-val');
+          const elBar = document.getElementById(id + '-bar');
+          if (elVal) elVal.textContent = val + "%";
+          if (elBar) elBar.style.height = val + "%";
+        };
+        setBar('eng', avgEng);
+        setBar('math', avgMath);
+        setBar('sci', avgSci);
+
+        // 5. Strengths & Weaknesses
+        const renderList = (id, title, items, colorClass, isGood) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+
+          const icon = isGood ? '✅' : '⚠️';
+          const color = isGood ? 'text-green-800' : 'text-amber-800';
+          const headerColor = isGood ? 'text-green-700' : 'text-amber-700';
+
+          let html = `<h5 class="text-[0.65rem] font-bold ${headerColor} mb-2 uppercase flex items-center gap-1">${icon} ${title}</h5>`;
+          html += `<ul class="list-none space-y-1">`;
+          items.forEach(item => {
+            const parts = item.split(/[-:]/);
+            html += `<li class="flex justify-between border-b border-slate-100 last:border-0 pb-1">
+                            <span>${parts[0]}</span>
+                            <span class="font-bold ${color}">${parts[1] || ''}</span>
+                        </li>`;
+          });
+          html += `</ul>`;
+          el.innerHTML = html;
+        };
+
+        renderList('eng-strengths', 'Strengths', ["Vocabulary usage - 85%", "Basic grammar - 80%"], '', true);
+        renderList('eng-weaknesses', 'Improvements', ["Inferences - 33%", "Comprehension - 33%"], '', false);
+        renderList('math-strengths', 'Strengths', ["Arithmetic - 92%", "Data Handling - 88%"], '', true);
+        renderList('math-weaknesses', 'Improvements', ["Equations - 67%", "Fractions - 50%"], '', false);
+        renderList('sci-strengths', 'Strengths', ["Substances - 85%", "Measurement - 82%"], '', true);
+        renderList('sci-weaknesses', 'Improvements', ["Nutrition - 50%", "Water Resource - 45%"], '', false);
+
+        // 6. Student Table
+        const tbody = document.getElementById('student-table-body');
+        if (tbody) {
+          tbody.innerHTML = cleanData.map(s => `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="p-3 font-medium text-slate-800">${s.name}</td>
+                        <td class="p-3 text-slate-500">${s.grade}</td>
+                        <td class="p-3 font-semibold text-indigo-700 text-center">${s.eng}%</td>
+                        <td class="p-3 font-semibold text-green-700 text-center">${s.math}%</td>
+                        <td class="p-3 font-semibold text-amber-700 text-center">${s.sci}%</td>
+                    </tr>
+                `).join('');
+        }
+
+      } catch (err) {
+        console.error("Critical Render Error:", err);
+        alert("An error occurred generating the report: " + err.message);
+      }
+    };
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,85 @@
+{
+    "name": "School Report Card Automation",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "send-report",
+                "options": {}
+            },
+            "name": "Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "subject": "={{$json[\"schoolName\"]}} - Performance Report Card",
+                "html": "<h3>School Report Card</h3><p>Dear Principal,</p><p>Please find attached the approved performance report for <strong>{{$json[\"schoolName\"]}}</strong>.</p><br/>{{$json[\"reportHtml\"]}}",
+                "toEmail": "={{$json[\"principalEmail\"]}}",
+                "fromEmail": "admin@viswam-portal.com"
+            },
+            "name": "Send Email",
+            "type": "n8n-nodes-base.emailSend",
+            "typeVersion": 1,
+            "position": [
+                650,
+                300
+            ],
+            "credentials": {
+                "smtp": {
+                    "id": "YOUR_SMTP_CREDENTIAL_ID",
+                    "name": "School SMTP"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "keepOnlySet": true,
+                "values": {
+                    "string": [
+                        {
+                            "name": "status",
+                            "value": "Sent"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "name": "Set Status",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 1,
+            "position": [
+                450,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "Set Status",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Set Status": {
+            "main": [
+                [
+                    {
+                        "node": "Send Email",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}
